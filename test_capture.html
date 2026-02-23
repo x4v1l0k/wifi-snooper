@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pruebas de captura – WiFi Snooper</title>
+  <style>
+    :root {
+      --bg: #1a1b26;
+      --surface: #24283b;
+      --text: #c0caf5;
+      --accent: #7aa2f7;
+      --green: #9ece6a;
+      --yellow: #e0af68;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 2rem;
+      min-height: 100vh;
+    }
+    h1 { color: var(--accent); margin-top: 0; }
+    section {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      max-width: 520px;
+    }
+    h2 { font-size: 1rem; color: var(--yellow); margin: 0 0 1rem 0; }
+    label { display: block; margin-bottom: 0.35rem; }
+    input[type="text"], input[type="password"], input[type="email"] {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid #3b4261;
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+    input[type="file"] {
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+    button, .btn {
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+    button:hover, .btn:hover { opacity: 0.9; }
+    .hint { font-size: 0.85rem; color: #565f89; margin-top: 0.5rem; }
+    #loginMsg, #uploadMsg { margin-top: 0.75rem; font-size: 0.9rem; }
+    .ok { color: var(--green); }
+    .warn { color: var(--yellow); }
+  </style>
+</head>
+<body>
+  <h1>Pruebas de captura – WiFi Snooper</h1>
+  <p class="hint">Conectado al AP, sirve esta página con <code>python3 serve_test_capture.py</code> (acepta POST para login y subida). Abre <code>http://&lt;IP_AP&gt;:8080/test_capture.html</code> desde el móvil. Todo es local y de prueba.</p>
+
+  <section>
+    <h2>Formulario de login (prueba credenciales)</h2>
+    <form id="loginForm" method="post" action="#" onsubmit="return false;">
+      <label for="user">Usuario / email</label>
+      <input type="text" id="user" name="username" placeholder="usuario@ejemplo.com" autocomplete="username">
+      <label for="pass">Contraseña</label>
+      <input type="password" id="pass" name="password" placeholder="••••••••" autocomplete="current-password">
+      <button type="submit">Iniciar sesión (simulado)</button>
+    </form>
+    <p id="loginMsg"></p>
+  </section>
+
+  <section>
+    <h2>Subida de archivos (prueba captura)</h2>
+    <form id="uploadForm" method="post" enctype="multipart/form-data" action="#" onsubmit="return false;">
+      <label for="f1">Archivo 1</label>
+      <input type="file" id="f1" name="documento" accept=".txt,.pdf,.jpg,.png,.zip">
+      <label for="f2">Archivo 2 (opcional)</label>
+      <input type="file" id="f2" name="adjunto" accept="*/*">
+      <button type="submit">Subir archivos (simulado)</button>
+    </form>
+    <p id="uploadMsg"></p>
+  </section>
+
+  <script>
+    document.getElementById('loginForm').onsubmit = function() {
+      var u = document.getElementById('user').value;
+      var p = document.getElementById('pass').value;
+      var msg = document.getElementById('loginMsg');
+      if (!u || !p) {
+        msg.textContent = 'Rellena usuario y contraseña.';
+        msg.className = 'warn';
+        return false;
+      }
+      msg.textContent = 'Credenciales enviadas (simulado). Revisa Captures/.../leaks.log en el AP.';
+      msg.className = 'ok';
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', window.location.href);
+      xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+      xhr.send('username=' + encodeURIComponent(u) + '&password=' + encodeURIComponent(p));
+      return false;
+    };
+
+    document.getElementById('uploadForm').onsubmit = function() {
+      var f1 = document.getElementById('f1').files[0];
+      var f2 = document.getElementById('f2').files[0];
+      var msg = document.getElementById('uploadMsg');
+      if (!f1 && !f2) {
+        msg.textContent = 'Elige al menos un archivo.';
+        msg.className = 'warn';
+        return false;
+      }
+      var fd = new FormData();
+      if (f1) fd.append('documento', f1);
+      if (f2) fd.append('adjunto', f2);
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', window.location.href);
+      xhr.onload = function() {
+        msg.textContent = 'Archivos enviados (simulado). Revisa Captures/.../ en el AP.';
+        msg.className = 'ok';
+      };
+      xhr.send(fd);
+      return false;
+    };
+  </script>
+</body>
+</html>
